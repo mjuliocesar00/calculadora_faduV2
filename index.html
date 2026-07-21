@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora POS - Fadu La Copia</title>
+    <style>
+        :root {
+            --bg-dark: #1a1a1a;
+            --bg-card: #262626;
+            --text-main: #e0e0e0;
+            --text-muted: #999999;
+            --accent-yellow: #fdd835;
+            --accent-green: #4caf50;
+            --accent-blue: #2196F3;
+            --accent-red: #e53935;
+            --border-color: #383838;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 6px 8px;
+            box-sizing: border-box;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 6px;
+            border-bottom: 1px solid var(--accent-yellow);
+            padding-bottom: 4px;
+            flex-shrink: 0;
+        }
+
+        header h1 {
+            font-size: 1.15em;
+            margin: 0 0 2px 0;
+            letter-spacing: 0.5px;
+            color: #fff;
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.8em;
+            color: var(--text-muted);
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            text-decoration: none;
+            color: inherit;
+            transition: color 0.2s;
+        }
+
+        .contact-item:hover {
+            color: #fff;
+        }
+
+        .contact-icon {
+            width: 13px;
+            height: 13px;
+            fill: currentColor;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 1.15fr 1.35fr 1.35fr 225px;
+            gap: 6px;
+            align-items: stretch;
+            flex-grow: 1;
+            min-height: 0;
+            width: 100%;
+        }
+
+        .col {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-width: 0;
+        }
+
+        h2 {
+            border-left: 3px solid var(--accent-green);
+            padding-left: 6px;
+            margin: 0 0 4px 0;
+            color: #fff;
+            font-size: 0.82em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            flex-shrink: 0;
+        }
+
+        .price-section {
+            background-color: var(--bg-card);
+            border-radius: 4px;
+            overflow: hidden;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #333;
+            min-height: 0;
+        }
+
+        .table-container {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-card);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 2px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #777;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        th,
+        td {
+            padding: 3.5px 3px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 11px;
+            line-height: 1.2;
+        }
+
+        th:nth-child(1),
+        td:nth-child(1) {
+            width: 55%;
+        }
+
+        th:nth-child(2),
+        td:nth-child(2) {
+            width: 16%;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        th:nth-child(3),
+        td:nth-child(3) {
+            width: 15%;
+            text-align: center;
+            padding: 1px;
+        }
+
+        th:nth-child(4),
+        td:nth-child(4) {
+            width: 14%;
+            text-align: right;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        th {
+            background-color: #1f1f1f;
+            color: var(--accent-yellow);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        tr:hover {
+            background-color: #333333;
+        }
+
+        tr.section-start td {
+            box-shadow: inset 0 1px 0 0 rgba(253, 216, 53, 0.4);
+            padding-top: 5px !important;
+        }
+
+        .item-name {
+            font-weight: 500;
+            white-space: normal;
+            word-break: normal;
+            overflow-wrap: break-word;
+        }
+
+        .price-unit {
+            color: var(--text-muted);
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            background-color: #3a3a3a;
+            border: 1px solid #555;
+            color: #fff;
+            border-radius: 3px;
+        }
+
+        input[type="number"] {
+            width: 40px;
+            height: 20px;
+            font-size: 11px;
+            padding: 0px 2px;
+            text-align: center;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-yellow);
+            background-color: #4a4a4a;
+        }
+
+        .row-total {
+            color: var(--accent-yellow);
+        }
+
+        .summary-section {
+            background-color: #202020;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--accent-yellow);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            height: 100%;
+            box-sizing: border-box;
+            justify-content: space-between;
+        }
+
+        .total-display {
+            text-align: center;
+            background: #2b2b2b;
+            padding: 6px;
+            border-radius: 4px;
+            border: 1px solid #444;
+        }
+
+        .total-label {
+            font-size: 0.75em;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .total-amount {
+            font-size: 1.8em;
+            color: var(--accent-yellow);
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .payment-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            font-size: 0.75em;
+            color: var(--text-muted);
+        }
+
+        .control-group input {
+            width: 100%;
+            font-size: 1.15em;
+            padding: 5px;
+            text-align: center;
+            box-sizing: border-box;
+            border: 1px solid #555;
+            background: #141414;
+            border-radius: 4px;
+            color: #fff;
+        }
+
+        .control-group input:focus {
+            border-color: var(--accent-green);
+        }
+
+        .change-display {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--accent-green);
+            text-align: center;
+            display: block;
+            background: #141414;
+            padding: 4px;
+            border-radius: 4px;
+            border: 1px dashed #555;
+        }
+
+        .negative-change {
+            color: var(--accent-red);
+            border-color: var(--accent-red);
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        button {
+            border: none;
+            padding: 8px;
+            font-size: 0.85em;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+
+        button.confirm-btn {
+            background-color: var(--accent-blue);
+            color: white;
+        }
+
+        button.confirm-btn:hover {
+            background-color: #1976D2;
+        }
+
+        button.confirm-btn:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+
+        button.reset-btn {
+            background-color: var(--accent-green);
+            color: white;
+        }
+
+        button.reset-btn:hover {
+            background-color: #388e3c;
+        }
+
+        .extras-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .edit-icon {
+            cursor: pointer;
+            font-size: 1em;
+            padding: 0 4px;
+            transition: transform 0.2s;
+        }
+
+        .edit-icon:hover {
+            transform: scale(1.2);
+        }
+
+        #extras-panel {
+            margin-top: 6px;
+            display: none;
+            background: #141414;
+            padding: 6px;
+            border-radius: 4px;
+            border: 1px dashed var(--accent-yellow);
+        }
+
+        .extras-inputs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 6px;
+        }
+
+        #extra-item-name {
+            flex-grow: 1;
+            font-size: 0.8em;
+            padding: 4px;
+        }
+
+        #extra-item-price {
+            width: 60px !important;
+            font-size: 0.8em !important;
+            padding: 4px !important;
+            height: auto !important;
+        }
+
+        .btn-add-extra {
+            background: var(--accent-green);
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 0 8px;
+            font-weight: bold;
+            cursor: pointer;
+            width: auto !important;
+        }
+
+        #extras-list {
+            max-height: 85px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .extra-chip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #2b2b2b;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.75em;
+            color: #fff;
+            border-left: 2px solid var(--accent-yellow);
+        }
+
+        .extra-chip-delete {
+            color: var(--accent-red);
+            cursor: pointer;
+            font-weight: bold;
+            padding-left: 6px;
+        }
+
+        @media (max-width: 1100px) {
+            body {
+                overflow-y: auto;
+            }
+
+            .main-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .summary-section {
+                grid-column: span 2;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Calculadora de Precios Fadu La Copia</h1>
+            <div id="loading-indicator"
+                style="display: none; color: var(--accent-yellow); font-size: 0.75em; font-weight: bold;">
+                ⏳ Actualizando tarifas desde la nube...
+            </div>
+            <div class="contact-info">
+                <a href="https://api.whatsapp.com/send/?phone=1172068889" target="_blank" class="contact-item">
+                    <svg class="contact-icon" viewBox="0 0 24 24" style="color: #25D366;">
+                        <path
+                            d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.658-.698c1.02.601 1.956.88 2.802.88 3.18 0 5.767-2.587 5.768-5.766.001-3.18-2.585-5.767-5.767zm12 5.767c0 6.627-5.373 12-12 12s-12-5.373-12-12 5.373-12 12-12 12 5.373 12 12zm-4.328 3.266c-.198-.103-1.171-.587-1.353-.654-.182-.066-.312-.1-.442.103-.13.203-.507.654-.622.788-.115.134-.23.151-.428.049-.198-.103-1.025-.38-2.189-1.427-.905-.815-1.373-1.651-1.535-1.929-.162-.278-.016-.428.083-.526.09-.088.198-.23.297-.345.1-.115.132-.198.198-.33.065-.134.033-.248-.017-.348-.049-.1-.442-1.07-.605-1.463-.16-.388-.323-.335-.443-.341-.114-.007-.247-.007-.38-.007-.133 0-.348.049-.53.247-.182.198-.696.677-.696 1.651 0 .973.711 1.913.81 2.045.1.133 2.768 4.293 6.837 5.86 1.402.54 2.115.556 2.836.33.681-.212 1.442-.619 1.67-.806.23-.187.352-.515.269-.65-.083-.134-.312-.234-.51-.336z" />
+                    </svg>
+                    11 7206 8889
+                </a>
+                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=fadulacopia@gmail.com" target="_blank"
+                    class="contact-item">
+                    <svg class="contact-icon" viewBox="0 0 24 24" style="color: #ea4335;">
+                        <path
+                            d="M20 4H4c-1.103 0-2 .897-2 2v12c0 1.103.897 2 2 2h16c1.103 0 2-.897 2-2V6c0-1.103-.897-2-2-2zm0 2v.511l-8 6.223-8-6.222V6h16zM4 18V9.044l7.386 5.745a.994.994 0 0 0 1.228 0L20 9.044 20.002 18H4z" />
+                    </svg>
+                    fadulacopia@gmail.com
+                </a>
+            </div>
+        </header>
+
+        <div class="main-grid">
+            <div class="col">
+                <h2>Impresiones y Copias</h2>
+                <div class="price-section">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ítem</th>
+                                    <th>Precio</th>
+                                    <th>Cant.</th>
+                                    <th>Subt.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-small"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <h2>Especiales / Acabados</h2>
+                <div class="price-section">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ítem</th>
+                                    <th>Precio</th>
+                                    <th>Cant.</th>
+                                    <th>Subt.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-special"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <h2>Ploteos Lineales</h2>
+                <div class="price-section">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ítem</th>
+                                    <th>Precio</th>
+                                    <th>Cant.</th>
+                                    <th>Subt.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-linear"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <h2>Ploteos Plenos</h2>
+                <div class="price-section">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ítem</th>
+                                    <th>Precio</th>
+                                    <th>Cant.</th>
+                                    <th>Subt.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-full"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="summary-section">
+                    <div>
+                        <div class="control-group" style="padding-bottom: 6px; border-bottom: 1px solid #333;">
+                            <div class="extras-header">
+                                <label for="extras-input" style="color: #fff;">OTROS / EXTRAS ($):</label>
+                                <span class="edit-icon" onclick="toggleExtrasPanel()"
+                                    title="Desglosar ítems extra">✏️</span>
+                            </div>
+                            <input type="number" id="extras-input" placeholder="$ 0" min="0" oninput="calculateTotal()"
+                                style="color: var(--accent-yellow); border-color: #555;">
+
+                            <div id="extras-panel">
+                                <div class="extras-inputs">
+                                    <input type="text" id="extra-item-name" placeholder="Ítem (ej: Cuaderno)"
+                                        onkeypress="handleExtraKeyPress(event)">
+                                    <input type="number" id="extra-item-price" placeholder="$" min="0"
+                                        onkeypress="handleExtraKeyPress(event)">
+                                    <button class="btn-add-extra" onclick="addExtraItem()" type="button">+</button>
+                                </div>
+                                <div id="extras-list"></div>
+                            </div>
+                        </div>
+
+                        <div class="total-display" style="margin-top: 6px;">
+                            <span class="total-label">TOTAL A COBRAR</span>
+                            <span id="grand-total" class="total-amount">$0</span>
+                        </div>
+                    </div>
+
+                    <div class="payment-controls">
+                        <div class="control-group">
+                            <label for="payment-cash">EFECTIVO ($):</label>
+                            <input type="number" id="payment-cash" placeholder="$" min="0">
+                        </div>
+                        <div class="control-group">
+                            <label for="payment-mp">MERCADO PAGO / TARJETA ($):</label>
+                            <input type="number" id="payment-mp" placeholder="$" min="0">
+                        </div>
+                        <div class="control-group"
+                            style="margin-top: 2px; padding-top: 6px; border-top: 1px dashed #444;">
+                            <label>RESTANTE / VUELTO:</label>
+                            <span id="change-display" class="change-display">$0</span>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button id="btn-confirm" class="confirm-btn" onclick="confirmarVenta()">CONFIRMAR VENTA</button>
+                        <button class="reset-btn" onclick="resetCalculator()">RESET</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw3VK7G71WvqSwjbfnIMKNbBcDCnMjPuTQ_VYmtv0RA7dn3wkLjbWEzGkU5CTZrRkoFbw/exec';
+        let listaPrecios = [];
+        let extrasArray = [];
+
+        async function cargarPreciosDesdeNube() {
+            const loadingIndicator = document.getElementById('loading-indicator');
+            if (loadingIndicator) loadingIndicator.style.display = 'block';
+
+            try {
+                const response = await fetch(SCRIPT_URL);
+                if (!response.ok) throw new Error("Error HTTP: " + response.status);
+                const data = await response.json();
+                if (data.result === 'success' && Array.isArray(data.prices)) {
+                    listaPrecios = data.prices;
+                } else throw new Error("Formato incorrecto");
+            } catch (error) {
+                console.warn("Modo Offline activado:", error.message);
+                listaPrecios = [
+                    { category: 'small', name: 'A4 B/N (Obra)', price: 125 },
+                    { category: 'small', name: 'Autoadhesivo Láser A4', price: 1200 },
+                    { category: 'linear', name: 'Lineal A2 (42cm) Presentación (130g)', price: 6800 },
+                    { category: 'full', name: 'Pleno A1 (60cm) Fotográfico (180g)', price: 15000 }
+                ];
+            } finally {
+                if (loadingIndicator) loadingIndicator.style.display = 'none';
+                renderTables();
+            }
+        }
+
+        function renderTables() {
+            const categories = {
+                'small': document.getElementById('table-small'),
+                'special': document.getElementById('table-special'),
+                'linear': document.getElementById('table-linear'),
+                'full': document.getElementById('table-full')
+            };
+
+            const fragments = {
+                'small': document.createDocumentFragment(),
+                'special': document.createDocumentFragment(),
+                'linear': document.createDocumentFragment(),
+                'full': document.createDocumentFragment()
+            };
+
+            Object.values(categories).forEach(tbody => { if (tbody) tbody.innerHTML = ''; });
+            const specialKeywords = ['vegetal', 'adh', 'autoadhesivo', 'transparencia', 'plastificado', 'hoja', 'resma', 'anillado', 'carnet', 'pvc', 'tr-col'];
+
+            const lastPrefixes = { 'small': null, 'special': null, 'linear': null, 'full': null };
+
+            listaPrecios.forEach((item) => {
+                let targetCategory = item.category;
+                if (targetCategory === 'small' && specialKeywords.some(k => item.name.toLowerCase().includes(k))) {
+                    targetCategory = 'special';
+                }
+
+                let isNewGroup = false;
+
+                if (targetCategory === 'linear' || targetCategory === 'full') {
+                    let prefix = item.name;
+                    const matRegex = /\s+(Obra|Presentación|Vegetal|Fotogr|Láser|Auto|B\/N|Color)/i;
+                    const match = item.name.match(matRegex);
+                    if (match) {
+                        prefix = item.name.substring(0, match.index).trim();
+                    } else if (item.name.includes('(')) {
+                        prefix = item.name.split('(')[0].trim();
+                    }
+
+                    if (lastPrefixes[targetCategory] !== null && lastPrefixes[targetCategory] !== prefix) {
+                        isNewGroup = true;
+                    }
+                    lastPrefixes[targetCategory] = prefix;
+                }
+
+                const tr = document.createElement('tr');
+                if (item.sectionStart || isNewGroup) tr.classList.add('section-start');
+
+                let nombreRubro = 'Otras Impresiones';
+                if (targetCategory === 'small') nombreRubro = '🖨️ IMPRESIONES / COPIAS';
+                else if (targetCategory === 'special') nombreRubro = '✨ ESPECIALES / ACABADOS';
+                else if (targetCategory === 'linear') nombreRubro = '📐 PLOTEOS LINEALES';
+                else if (targetCategory === 'full') nombreRubro = '🎨 PLOTEOS PLENOS';
+
+                tr.innerHTML = `
+                    <td class="item-name">${item.name}</td>
+                    <td class="price-unit">$${item.price.toLocaleString('es-AR')}</td>
+                    <td><input type="number" min="0" data-price="${item.price}" data-rubro="${nombreRubro}" oninput="calculateTotal()" class="qty-input"></td>
+                    <td class="row-total">$0</td>
+                `;
+
+                if (fragments[targetCategory]) fragments[targetCategory].appendChild(tr);
+            });
+
+            for (const key in categories) {
+                if (categories[key]) categories[key].appendChild(fragments[key]);
+            }
+        }
+
+        function toggleExtrasPanel() {
+            const panel = document.getElementById('extras-panel');
+            const inputMain = document.getElementById('extras-input');
+            if (panel.style.display === 'block') {
+                panel.style.display = 'none';
+                inputMain.readOnly = false;
+            } else {
+                panel.style.display = 'block';
+                inputMain.readOnly = true;
+                document.getElementById('extra-item-name').focus();
+            }
+        }
+
+        function handleExtraKeyPress(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addExtraItem();
+            }
+        }
+
+        function addExtraItem() {
+            const nameInput = document.getElementById('extra-item-name');
+            const priceInput = document.getElementById('extra-item-price');
+            const name = nameInput.value.trim() || 'Ítem Extra';
+            const price = parseFloat(priceInput.value) || 0;
+
+            if (price <= 0) return alert("Por favor ingresa un monto válido para el extra.");
+
+            extrasArray.push({ id: Date.now(), name: name, price: price });
+            nameInput.value = '';
+            priceInput.value = '';
+            nameInput.focus();
+
+            renderExtrasList();
+        }
+
+        function removeExtraItem(id) {
+            extrasArray = extrasArray.filter(item => item.id !== id);
+            renderExtrasList();
+        }
+
+        function renderExtrasList() {
+            const listContainer = document.getElementById('extras-list');
+            listContainer.innerHTML = '';
+            let totalExtras = 0;
+
+            extrasArray.forEach(item => {
+                totalExtras += item.price;
+                const chip = document.createElement('div');
+                chip.className = 'extra-chip';
+                chip.innerHTML = `
+                    <span><b>${item.name}:</b> $${item.price.toLocaleString('es-AR')}</span>
+                    <span class="extra-chip-delete" onclick="removeExtraItem(${item.id})" title="Borrar">✖</span>
+                `;
+                listContainer.appendChild(chip);
+            });
+
+            document.getElementById('extras-input').value = totalExtras > 0 ? totalExtras : '';
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            let total = 0;
+            document.querySelectorAll('.qty-input').forEach(input => {
+                const qty = parseInt(input.value, 10) || 0;
+                const price = parseFloat(input.getAttribute('data-price')) || 0;
+                const subtotal = qty * price;
+                input.parentElement.nextElementSibling.textContent = '$' + subtotal.toLocaleString('es-AR');
+                input.closest('tr').style.backgroundColor = qty > 0 ? '#383838' : '';
+                total += subtotal;
+            });
+
+            total += parseFloat(document.getElementById('extras-input').value) || 0;
+            document.getElementById('grand-total').textContent = '$' + total.toLocaleString('es-AR');
+            calculateBalance(total);
+        }
+
+        function calculateBalance(total) {
+            const totalPayment = (parseFloat(document.getElementById('payment-cash').value) || 0) +
+                (parseFloat(document.getElementById('payment-mp').value) || 0);
+            const display = document.getElementById('change-display');
+            const label = display.previousElementSibling;
+
+            if (totalPayment === 0 && total === 0) {
+                display.textContent = '$0';
+                display.className = 'change-display';
+                label.textContent = 'RESTANTE / VUELTO:';
+                return;
+            }
+
+            const balance = totalPayment - total;
+            display.textContent = '$' + Math.abs(balance).toLocaleString('es-AR');
+            if (balance < 0) {
+                display.classList.add('negative-change');
+                label.textContent = 'FALTA:';
+            } else {
+                display.classList.remove('negative-change');
+                label.textContent = 'VUELTO:';
+            }
+        }
+
+        document.getElementById('payment-cash').addEventListener('input', calculateTotal);
+        document.getElementById('payment-mp').addEventListener('input', calculateTotal);
+
+        function resetCalculator() {
+            document.querySelectorAll('.qty-input').forEach(input => {
+                input.value = '';
+                input.closest('tr').style.backgroundColor = '';
+                input.parentElement.nextElementSibling.textContent = '$0';
+            });
+            document.getElementById('grand-total').textContent = '$0';
+            document.getElementById('payment-cash').value = '';
+            document.getElementById('payment-mp').value = '';
+            document.getElementById('extras-input').value = '';
+
+            extrasArray = [];
+            const panel = document.getElementById('extras-panel');
+            if (panel) {
+                panel.style.display = 'none';
+                document.getElementById('extras-list').innerHTML = '';
+                document.getElementById('extra-item-name').value = '';
+                document.getElementById('extra-item-price').value = '';
+                document.getElementById('extras-input').readOnly = false;
+            }
+
+            const display = document.getElementById('change-display');
+            display.textContent = '$0';
+            display.className = 'change-display';
+            display.previousElementSibling.textContent = 'RESTANTE / VUELTO:';
+
+            const btn = document.getElementById('btn-confirm');
+            if (btn) { btn.disabled = false; btn.textContent = "CONFIRMAR VENTA"; btn.removeAttribute('style'); }
+        }
+
+        function checkTerminalId() {
+            let terminalId = localStorage.getItem('terminal_id');
+            if (!terminalId) {
+                terminalId = prompt("Por favor, asigna un nombre a esta Terminal (ej: PC-Mostrador, Caja-01):");
+                localStorage.setItem('terminal_id', (terminalId && terminalId.trim()) ? terminalId.trim() : 'Terminal-Generica');
+            }
+        }
+
+        function confirmarVenta() {
+            if (!SCRIPT_URL) return alert("❌ ERROR: Falta configurar la URL de Google Apps Script.");
+
+            const cash = parseFloat(document.getElementById('payment-cash').value) || 0;
+            const mp = parseFloat(document.getElementById('payment-mp').value) || 0;
+            const extrasManual = parseFloat(document.getElementById('extras-input').value) || 0;
+
+            const itemsPorRubro = {};
+            const itemsEstructurados = []; // 👉 Almacena los números puros para cuantificar en caja
+            let total = 0;
+
+            // 1. Recolectar Ítems del Catálogo agrupados por Rubro
+            document.querySelectorAll('.qty-input').forEach(input => {
+                const qty = parseInt(input.value, 10) || 0;
+                if (qty > 0) {
+                    const price = parseFloat(input.getAttribute('data-price')) || 0;
+                    const subtotal = qty * price;
+                    const name = input.closest('tr').querySelector('.item-name').textContent.trim();
+                    const rubro = input.getAttribute('data-rubro') || '🖨️ IMPRESIONES / COPIAS';
+
+                    if (!itemsPorRubro[rubro]) itemsPorRubro[rubro] = [];
+                    itemsPorRubro[rubro].push(`  • ${qty}x ${name} ($${subtotal.toLocaleString('es-AR')})`);
+                    total += subtotal;
+
+                    // Guardamos el producto estructurado
+                    itemsEstructurados.push({ name: name, category: rubro, qty: qty, price: price, subtotal: subtotal });
+                }
+            });
+
+            // 2. Recolectar Extras en su propio Rubro
+            const rubroExtras = '📦 OTROS / EXTRAS';
+            if (extrasArray.length > 0) {
+                if (!itemsPorRubro[rubroExtras]) itemsPorRubro[rubroExtras] = [];
+                extrasArray.forEach(extra => {
+                    itemsPorRubro[rubroExtras].push(`  • 1x ${extra.name} ($${extra.price.toLocaleString('es-AR')})`);
+                    total += extra.price;
+                    itemsEstructurados.push({ name: extra.name, category: rubroExtras, qty: 1, price: extra.price, subtotal: extra.price });
+                });
+            } else if (extrasManual > 0) {
+                if (!itemsPorRubro[rubroExtras]) itemsPorRubro[rubroExtras] = [];
+                itemsPorRubro[rubroExtras].push(`  • 1x Ítem General ($${extrasManual.toLocaleString('es-AR')})`);
+                total += extrasManual;
+                itemsEstructurados.push({ name: "Ítem General / Extra Manual", category: rubroExtras, qty: 1, price: extrasManual, subtotal: extrasManual });
+            }
+
+            const totalItemsCount = itemsEstructurados.length;
+            if (totalItemsCount === 0) return alert("⚠️ No hay ítems seleccionados para registrar.");
+
+            // 🚫 RESTRICCIÓN DE COBRO OBLIGATORIO:
+            const sumaPagos = cash + mp;
+            if (sumaPagos < total) {
+                const faltante = total - sumaPagos;
+                return alert(`⚠️ NO SE PUEDE CERRAR LA VENTA\n\nEl monto ingresado ($${sumaPagos.toLocaleString('es-AR')}) es menor al Total a Cobrar ($${total.toLocaleString('es-AR')}).\n\n👉 Faltan ingresar: $${faltante.toLocaleString('es-AR')} en Efectivo o MP.`);
+            }
+
+            // 3. Empaquetar el detalle de la venta estructurado para el Ticket
+            const bloquesDetalle = [];
+            for (const [rubro, lista] of Object.entries(itemsPorRubro)) {
+                bloquesDetalle.push(`${rubro}\n${lista.join('\n')}`);
+            }
+            const detalleAvanzado = bloquesDetalle.join('\n\n');
+
+            let method = (cash > 0 && mp > 0) ? "Mixto (Efectivo + MP)" : (cash > 0 ? "Efectivo" : "Mercado Pago / Tarjeta");
+
+            const btn = document.getElementById('btn-confirm');
+            btn.disabled = true; btn.textContent = "GUARDANDO..."; btn.style.backgroundColor = "#555";
+
+            // 🚀 PAQUETE DUAL AUDITADO: Envía la lista numérica Y el texto decorado
+            const paqueteDeDatos = {
+                terminal_id: localStorage.getItem('terminal_id') || 'Caja-Genérica',
+                items: itemsEstructurados,       // 👉 Alimenta a 'Items_Vendidos' (Contabilizador)
+                detalle_texto: detalleAvanzado,  // 👉 Alimenta a 'Ventas' (Ticket estético)
+                total: total,
+                payment_method: method,
+                efectivo_amount: cash,
+                mp_amount: mp
+            };
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(paqueteDeDatos)
+            }).then(() => {
+                alert("✅ ¡Venta registrada con éxito en Google Sheets!");
+                resetCalculator();
+            }).catch(error => {
+                alert("❌ Error: " + error.message);
+                btn.disabled = false; btn.textContent = "CONFIRMAR VENTA"; btn.removeAttribute('style');
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkTerminalId();
+            cargarPreciosDesdeNube();
+        });
+    </script>
+</body>
+
+</html>
